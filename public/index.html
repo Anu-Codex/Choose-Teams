@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>12-Prize Mystery Wheel</title>
+    <style>
+        body { background: #121212; color: white; font-family: sans-serif; text-align: center; margin: 0; padding: 20px; }
+        #wheel-container { position: relative; width: 440px; margin: 30px auto; }
+        canvas { border-radius: 50%; border: 10px solid #333; transition: transform 6s cubic-bezier(0.1, 0, 0.1, 1); background: #222; }
+        #pointer { 
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 20px solid transparent;
+            border-right: 20px solid transparent; border-top: 40px solid #ffde06; z-index: 10;
+        }
+        .input-box { margin: 20px; }
+        input { padding: 15px; border-radius: 5px; border: none; width: 200px; font-size: 16px; }
+        button { padding: 15px 30px; border-radius: 5px; border: none; background: #ffde06; color: black; font-weight: bold; cursor: pointer; font-size: 16px; }
+        button:disabled { background: #555; cursor: not-allowed; }
+        #result-text { margin-top: 30px; font-size: 2em; color: #ffde06; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>12 Winners - 12 Prizes</h1>
+    <p>Enter your secret code and spin to claim your unique prize!</p>
+
+    <div id="wheel-container">
+        <div id="pointer"></div>
+        <canvas id="wheel" width="440" height="440"></canvas>
+    </div>
+
+    <div class="input-box">
+        <input type="text" id="passCode" placeholder="Enter Access Code">
+        <button id="spinBtn" onclick="runSpin()">SPIN THE WHEEL</button>
+    </div>
+
+    <div id="result-text"></div>
+
+    <script>
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const totalSegments = 12;
+        const colors = ['#e74c3c', '#3498db', '#9b59b6', '#f1c40f', '#2ecc71', '#e67e22'];
+
+        function drawWheel() {
+            const arc = (2 * Math.PI) / totalSegments;
+            for (let i = 0; i < totalSegments; i++) {
+                ctx.beginPath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.moveTo(220, 220);
+                ctx.arc(220, 220, 220, i * arc, (i + 1) * arc);
+                ctx.fill();
+                ctx.save();
+                ctx.fillStyle = "white";
+                ctx.font = "bold 20px Arial";
+                ctx.translate(220 + Math.cos(i * arc + arc/2) * 160, 220 + Math.sin(i * arc + arc/2) * 160);
+                ctx.rotate(i * arc + arc/2);
+                ctx.fillText("?", -5, 10);
+                ctx.restore();
+            }
+        }
+        drawWheel();
+
+        async function runSpin() {
+            const code = document.getElementById('passCode').value;
+            const btn = document.getElementById('spinBtn');
+            if(!code) return alert("Please enter your code!");
+
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/spin', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ password: code })
+                });
+
+                const data = await response.json();
+                if (data.error) {
+                    alert(data.error);
+                    btn.disabled = false;
+                    return;
+                }
+
+                const segmentAngle = 360 / totalSegments;
+                // Calculate rotation to land specifically on the prize index
+                // 3600 (10 spins) + offset to align top (270deg is top)
+                const spinRotation = 3600 + (360 - (data.prizeIndex * segmentAngle)) - (segmentAngle / 2);
+
+                canvas.style.transform = `rotate(${spinRotation}deg)`;
+
+                setTimeout(() => {
+                    document.getElementById('result-text').innerText = "YOU WON: " + data.prizeLabel;
+                }, 6500);
+
+            } catch (err) {
+                alert("Error connecting to server.");
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
