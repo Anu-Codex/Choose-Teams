@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>12-Prize Mystery Wheel</title>
+    <title>14 Nations Mystery Wheel</title>
     <style>
         body { background: #121212; color: white; font-family: sans-serif; text-align: center; margin: 0; padding: 20px; }
         #wheel-container { position: relative; width: 440px; margin: 30px auto; }
@@ -20,8 +20,8 @@
 </head>
 <body>
 
-    <h1>12 Winners - 12 Prizes</h1>
-    <p>Enter your secret code and spin to claim your unique prize!</p>
+    <h1>14 Captains - 14 Nations</h1>
+    <p>Enter your secret code and spin to claim your unique nation!</p>
 
     <div id="wheel-container">
         <div id="pointer"></div>
@@ -38,7 +38,7 @@
     <script>
         const canvas = document.getElementById('wheel');
         const ctx = canvas.getContext('2d');
-        const totalSegments = 12;
+        const totalSegments = 14;
         const colors = ['#e74c3c', '#3498db', '#9b59b6', '#f1c40f', '#2ecc71', '#e67e22'];
 
         function drawWheel() {
